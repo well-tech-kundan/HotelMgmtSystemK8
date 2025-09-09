@@ -1,0 +1,15 @@
+# k8s-manifests/mysql-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-hotel-mgmt-k8-service # The name your Spring Boot app will use to connect
+  labels:
+    app: mysql
+spec:
+  selector:
+    app: mysql # Matches the 'app: mysql' label on the MySQL Deployment's Pods
+  ports:
+    - protocol: TCP
+      port: 3306 # The port the service itself will listen on
+      targetPort: 3306 # The port on the Pod that the service will forward to
+  type: ClusterIP # Internal service, not exposed outside the cluster directly

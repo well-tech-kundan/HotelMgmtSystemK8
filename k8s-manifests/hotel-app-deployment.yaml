@@ -1,0 +1,39 @@
+# hotel-app-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hotel-app-deployment
+  labels:
+    app: hotel-app
+spec:
+  replicas: 5 # Scale to 5 instances
+  selector:
+    matchLabels:
+      app: hotel-app
+  template:
+    metadata:
+      labels:
+        app: hotel-app
+    spec:
+      containers:
+        - name: hotel-app-container
+          image: hotel-app-image:2.0 # Use the image you built locally
+          imagePullPolicy: IfNotPresent # Tell Kubernetes to use local image if available
+          ports:
+            - containerPort: 8080 # The port your Spring Boot app listens on
+          env: # Environment variables for your application
+            - name: SERVER_PORT
+              value: "8080"
+--- # Separator for multiple Kubernetes objects in one file
+apiVersion: v1
+kind: Service
+metadata:
+  name: hotel-app-service
+spec:
+  selector:
+    app: hotel-app # This service targets pods with the label 'app: hotel-app'
+  ports:
+    - protocol: TCP
+      port: 8080 # The port the service itself will listen on (internal to cluster)
+      targetPort: 8080 # The port on the container that the service forwards to
+  type: ClusterIP # Internal service, only accessible within the cluster

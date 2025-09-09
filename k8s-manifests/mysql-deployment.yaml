@@ -1,0 +1,45 @@
+# k8s-manifests/mysql-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql-deployment
+  labels:
+    app: mysql
+spec:
+  replicas: 1 # We typically run only one instance of a stateful DB for simplicity in development
+  selector:
+    matchLabels:
+      app: mysql
+  strategy:
+    type: Recreate # Important for single-instance databases to avoid data loss on update
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.0 # Use a specific version, e.g., 8.0 or 5.7. Avoid 'latest' in production.
+          env:
+            # !!! IMPORTANT: Replace 'YOUR_ROOT_PASSWORD' with a strong password !!!
+            - name: MYSQL_ROOT_PASSWORD
+              value: "password"
+            - name: MYSQL_DATABASE # Optional: Auto-create a database on first run
+              value: "hotelchain" # Replace with your actual database name if different
+          ports:
+            - containerPort: 3306 # Default MySQL port
+              name: mysql
+          volumeMounts:
+            - name: mysql-hotel-mgmt-k8-data
+              mountPath: /var/lib/mysql # Standard path where MySQL stores data inside the container
+          resources: # Optional: Set resource limits (good practice)
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+      volumes: # Link the PVC to the container's volume mount
+        - name: mysql-hotel-mgmt-k8-data
+          persistentVolumeClaim:
+            claimName: mysql-hotel-mgmt-k8-pvc

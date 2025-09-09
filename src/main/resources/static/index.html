@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Search</title>
+    <script>
+        // Function to handle POST request
+        function handlePostRequest() {
+            const url = "/api/search-hotel";
+            const data = {
+                location: document.getElementById("location").value,
+                checkInDate: document.getElementById("checkInDate").value,
+                checkOutDate: document.getElementById("checkOutDate").value,
+                numberOfGuests: document.getElementById("numberOfGuests").value
+            };
+
+            fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                console.log('Success:', result);
+                document.getElementById("response").innerText = JSON.stringify(result, null, 2);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+
+        // Function to handle GET request
+        function handleGetRequest() {
+            const location = document.getElementById("getLocation").value;
+            const url = `/api/search-hotel?param=${location}`;  // Sending query param
+
+            fetch(url)
+            .then(response => response.json())
+            .then(result => {
+                console.log('Success:', result);
+                document.getElementById("response").innerText = JSON.stringify(result, null, 2);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+    </script>
+</head>
+<body>
+<h1>Hotel Search</h1>
+
+<!-- POST Form -->
+<h2>POST Request (Send Hotel Search Data)</h2>
+<form onsubmit="event.preventDefault(); handlePostRequest();">
+    <label for="location">Location:</label>
+    <input type="text" id="location" name="location" required><br><br>
+
+    <label for="checkInDate">Check-in Date:</label>
+    <input type="date" id="checkInDate" name="checkInDate" required><br><br>
+
+    <label for="checkOutDate">Check-out Date:</label>
+    <input type="date" id="checkOutDate" name="checkOutDate" required><br><br>
+
+    <label for="numberOfGuests">Number of Guests:</label>
+    <input type="number" id="numberOfGuests" name="numberOfGuests" required><br><br>
+
+    <button type="submit">Search Hotels</button>
+</form>
+
+<hr>
+
+<!-- GET Form -->
+<h2>GET Request (Search by Location)</h2>
+<form onsubmit="event.preventDefault(); handleGetRequest();">
+    <label for="getLocation">Location:</label>
+    <input type="text" id="getLocation" name="getLocation" required><br><br>
+
+    <button type="submit">Search Hotels</button>
+</form>
+
+<hr>
+
+<!-- Response Section -->
+<h3>Response:</h3>
+<pre id="response"></pre>
+</body>
+</html>

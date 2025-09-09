@@ -1,0 +1,43 @@
+# nginx-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config # Name of the ConfigMap
+data:
+  nginx.conf: | # The key is 'nginx.conf', and the value is your config content
+    worker_processes 1;
+
+    events {
+        worker_connections 1024;
+    }
+
+    http {
+        upstream hotel_backend {
+            # 'hotel-app-service' is the name of the Kubernetes Service for your Spring Boot app.
+            # Kubernetes' internal DNS resolves this to the stable IP of the service.
+            server hotel-app-service:8080;
+        }
+
+        server {
+            listen 80; # Nginx listens on port 80 inside its container
+
+            location / {
+                proxy_pass http://hotel_backend; # Forward requests to the 'hotel_backend' upstream
+                proxy_set_header Host $host;
+                proxy_set_header X-Real-IP $remote_addr;
+                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                proxy_set_header X-Forwarded-Proto $scheme;
+            }
+
+            location /nginx_status {
+                stub_status;
+                # Allow access from internal Docker/Kubernetes network ranges
+                # These are common ranges for Docker Desktop's Kubernetes
+                allow 172.16.0.0/12; # Covers 172.16.0.0 - 172.31.255.255
+                allow 10.0.0.0/8;    # Covers 10.0.0.0 - 10.255.255.255
+                allow 192.168.0.0/16; # Covers 192.168.0.0 - 192.168.255.255
+                allow 127.0.0.1;     # Allow localhost from within the container
+                deny all;            # Deny everything else
+            }
+        }
+    }

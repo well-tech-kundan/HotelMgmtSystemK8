@@ -1,0 +1,37 @@
+# docker-compose.yml
+#version: '3.8' # Specify the Compose file format version
+
+services:
+  hotel-app: # Define your service
+    build:
+      context: . # Build from the Dockerfile in the current directory
+      args:
+        JAR_FILE: ./target/HotelMgmtSystem-0.0.2.jar # Pass the ARG for your JAR file
+
+    ports:
+      # IMPORTANT CHANGE HERE: "YOUR_DESIRED_HOST_PORT:8080"
+      # Replace YOUR_DESIRED_HOST_PORT with the port number you want to use on your Windows machine.
+      # The second 8080 is the port your Spring Boot app listens on inside the container.
+      - "8080" # Example: Maps host port 8080 to container port 8080
+      # You could change it to, for example, "8888:8080" if you prefer to access it on 8888 from your host
+
+    environment:
+      # Example environment variable (Spring Boot often uses server.port)
+      # You can specify this here to ensure the app listens on 8080 inside container
+      SERVER_PORT: 8080
+    deploy:
+      replicas: 5 # <--- THIS IS THE KEY FOR SCALING! Run 3 instances
+      restart_policy:
+        condition: on-failure # Automatically restart if a container fails
+
+
+  nginx: # Your Nginx load balancer service
+    image: nginx:latest
+    ports:
+      - "8080:80" # Nginx listens on host port 8080 and internally on 80
+      # This is the *only* service mapping a fixed host port
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro # Mount your Nginx configuration
+    depends_on:
+      - hotel-app # Ensure hotel-app services are up before Nginx starts
+

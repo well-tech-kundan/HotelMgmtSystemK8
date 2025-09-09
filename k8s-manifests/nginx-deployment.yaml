@@ -1,0 +1,30 @@
+# nginx-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+  labels:
+    app: nginx-loadbalancer
+spec:
+  replicas: 1 # Typically only one Nginx instance for local load balancing
+  selector:
+    matchLabels:
+      app: nginx-loadbalancer
+  template:
+    metadata:
+      labels:
+        app: nginx-loadbalancer
+    spec:
+      containers:
+        - name: nginx-container
+          image: nginx:latest # Use the official Nginx image
+          ports:
+            - containerPort: 80 # Nginx listens on port 80 inside its container
+          volumeMounts: # Mount the ConfigMap as a volume
+            - name: nginx-config-volume
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf # Mount only the 'nginx.conf' key from the ConfigMap
+      volumes: # Define the volume from the ConfigMap
+        - name: nginx-config-volume
+          configMap:
+            name: nginx-config # Reference the ConfigMap created above

@@ -1,0 +1,22 @@
+queries:
+  hotel:
+    find-all: "SELECT * email FROM hotels"
+    find-by-id: "SELECT * email FROM hotels WHERE id = ?"
+    find-by-location: "SELECT DISTINCT h.id AS id, h.chain_id AS chain_id, h.name AS name, h.address AS address, rt.type AS room_type
+                        FROM hotel h 
+                        JOIN
+                            address_master am 
+                            ON h.city_id = am.id
+                        JOIN
+                            room r 
+                            ON h.id = r.hotel_id
+                        JOIN
+                            room_type rt 
+                            ON r.room_type_id = rt.id 
+                        WHERE
+                            LOWER(am.city) LIKE LOWER(CONCAT('%', ?, '%'))
+                            AND
+                            LOWER(r.allocated) = 'no'"
+    save: "INSERT INTO users (chain_id, name, address, roomType) VALUES (?, ?, ?, ?)"
+    update: "UPDATE users SET hotelName = ?, email = ? WHERE id = ?"
+    delete-by-id: "DELETE FROM users WHERE id = ?"

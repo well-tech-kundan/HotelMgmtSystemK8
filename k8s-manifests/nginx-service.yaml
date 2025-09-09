@@ -1,0 +1,15 @@
+# nginx-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-service
+spec:
+  selector:
+    app: nginx-loadbalancer # This service targets pods with the label 'app: nginx-loadbalancer'
+  ports:
+    - protocol: TCP
+      port: 80 # The port the service listens on (internal to cluster)
+      targetPort: 80 # The port on the Nginx container to forward to
+      nodePort: 30080 # A static port on each Node's IP. Choose a port between 30000-32767.
+      # You will access your app via http://localhost:30080
+  type: NodePort # Exposes the service on a static port on each Node

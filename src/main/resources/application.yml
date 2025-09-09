@@ -1,0 +1,33 @@
+##############################################################################################################################
+# 								URL Mappings Configuration in application.yml                                                #
+##############################################################################################################################
+# This configuration defines a list of URL path mappings to service implementations and parameter transformers.              #
+# Each mapping associates:                                                                                                   #
+# - path : a `path` representing a logical API service identifier,                                                           #
+# - service : a fully qualified `service` class name implementing the business logic,                                        #
+# - paramTransformer: a `paramTransformer` class name responsible for adapting input parameters for that service,            #
+# - description:  a human-readable `description` explaining the purpose of the service.                                      #
+#                                                                                                                            #
+# This externalized configuration drives dynamic routing and service creation in the application,                            #
+# allowing services and their transformers to be added or modified without code changes.                                     #
+#                                                                                                                            #
+##############################################################################################################################
+
+url-mappings:
+  mappings: # this match the name of the variable in the UrlMappingConfig class
+    - path: search-hotel # This is the FIRST item in the list
+      service: com.hubble.hotel.search.service.SearchHotelService
+      paramTransformer: com.hubble.hotel.search.transformer.SearchParamTransformer
+      description: "Handles search hotel service requests"
+    - path: payment # This is the SECOND item in the list
+      service: com.hubble.hotel.payment.PaymentService
+      paramTransformer: com.example.payment.PaymentParamTransformer
+      description: "Handles payment-related service requests"
+    - path: authenticate # This is the THIRD item in the list
+      service: com.example.authentication.AuthService
+      paramTransformer: com.hubble.hotel.authentication.AuthParamTransformer
+      description: "Handles authentication-related service requests"
+    - path: user # This is the FOURTH item in the list
+      service: com.hubble.hotel.user.UserService
+      paramTransformer: com.hubble.hotel.user.UserParamTransformer
+      description: "Handles user-related service requests"
